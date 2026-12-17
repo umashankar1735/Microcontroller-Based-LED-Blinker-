@@ -4,13 +4,13 @@
 
 int led_state = 0;
 int blinking = 0;
-char log[100][100];
+char event_log[100][100];
 int log_index = 0;
 
 // Log helper
 void add_log(const char* message) {
 if (log_index < 100) {
-snprintf(log[log_index++], 100, "%s", message);
+snprintf(event_log[log_index++], 100, "%s", message);
 }
 }
 
@@ -41,8 +41,12 @@ else
 // Simulated ambient light sensor
 void read_light_sensor() {
 int lux;
-printf("Enter ambient light (0–1000 Lux): ");
-scanf("%d", &lux);
+    printf("Enter ambient light (0–1000 Lux): ");
+    if (scanf("%d", &lux) != 1) {
+        printf("Invalid lux reading; defaulting blinking OFF.\n");
+        add_log("Invalid lux input: blinking stopped");
+        return;
+    }
 
 if (lux < 300) {
     blinking = 1;
@@ -60,7 +64,7 @@ void print_log() {
 printf("\nEvent Log:\n");
 printf("----------\n");
 for (int i = 0; i < log_index; i++) {
-printf("%d. %s\n", i + 1, log[i]);
+printf("%d. %s\n", i + 1, event_log[i]);
 }
 }
 
@@ -90,9 +94,11 @@ printf(" n → next blink step (if blinking is on)\n");
 printf(" l → print event log\n");
 printf(" q → quit program\n");
 
-while (1) {
-    printf("\nEnter command (b/n/l/q): ");
-    scanf(" %c", &input);
+    while (1) {
+        printf("\nEnter command (b/n/l/q): ");
+        if (scanf(" %c", &input) != 1) {
+            break;
+        }
 
     if (input == 'b') {
         button_interrupt_handler();
